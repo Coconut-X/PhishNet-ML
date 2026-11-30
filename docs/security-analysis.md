@@ -1,7 +1,7 @@
 # Security Analysis
 
 Covers the metrics, the errors, why the sandbox is built the way it is, and the limits. All numbers are
-from `python src/train.py` on the current `dataset.csv` (300 phishing, 300 legit).
+from `python src/train.py` on the current `dataset.csv` (751 rows: 300 phishing, 451 legit).
 
 ## 1. Evaluation metrics
 
@@ -61,9 +61,10 @@ and the content features did not help enough in the experiment.
 **How the product handles this.** The verdict has three levels: LEGITIMATE below 0.5, SUSPICIOUS from 0.5 to 0.7
 (shown in the popup, page not blocked), PHISHING at 0.7 and up (warning page). The 0.7 cut-off was chosen from
 grouped CV on training data, not from the fresh set. The backend also skips the model for the 20000 most popular
-sites (shared hosting platforms such as `github.io`, `pages.dev` and `blogspot.com`, and any domain that appears
-in the phishing feeds, are excluded, so they are always scored), since a URL model that flags a Google search is unusable in a browser. This is a pragmatic layer,
-and it hides model errors on big sites, so the model numbers above are measured without it.
+sites, since a URL model that flags a Google search is unusable in a browser. Shared hosting platforms
+(`github.io`, `pages.dev`, `blogspot.com`) and any domain that appears in the phishing feeds are left out of that
+list, so they are always scored. This is a pragmatic layer, and it hides model errors on big sites, so the model
+numbers above are measured without it.
 
 **Not a new-domain detector.** Domain age is not used by the model (it was dropped), so a recently registered
 domain is not flagged for being new. A new harmless site can still be scored as suspicious if its URL shape looks
@@ -105,13 +106,17 @@ explicit "blocked" marker, because the first version passed falsely when Docker 
 
 ## 5. Known limitations
 
-- Only 208 of 600 pages load (dead phishing pages, bot blocking). The content features rarely fire and
+- Only 290 of 751 pages load (dead phishing pages, bot blocking). The content features rarely fire and
   did not improve the grouped CV, so the deep model is mostly a research result.
 - Cloaking: a phishing page can show a harmless page to a headless browser. Not tested.
 - `brand_edit_distance` compares the whole domain label, so `paypa1-secure-login` is not seen as close to `paypal`.
 - `external_resource_ratio` penalises sites that use CDNs.
 - Dropbox and Discord are missing from the favicon database.
 - The content cache stores computed features, not raw page data.
+- Page features are weak in this data: on the 290 pages that loaded, `external_resource_ratio` (0.33 legit vs
+  0.59 phishing) and `has_password_field` (5% vs 15%) separate the classes a little, while `form_action_mismatch`
+  and `favicon_brand_match` fire in about 1% of pages in both classes.
+- The extension only warns (it cannot cancel a navigation), and it was tested in Chromium, not Google Chrome.
 - The Docker sandbox is not a hardened VM. A container escape would still reach the host, and the Docker
   daemon is trusted.
 - The phishing sample is one feed (OpenPhish) from a short window, and heavily clustered on a few hosts.

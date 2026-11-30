@@ -23,11 +23,16 @@ docker build -t phish-sandbox src/sandbox
 curl -sL "https://openphish.com/feed.txt" -o data/openphish.txt
 curl -sL "https://tranco-list.eu/top-1m.csv.zip" -o data/tranco.csv.zip && unzip data/tranco.csv.zip -d data/
 
+PYTHONPATH=src python src/collect_legit_urls.py both   # crawl real legit URLs (data/legit_crawled_*.txt)
 python src/brand_favicons.py     # favicon hash database (needs internet)
 python src/build_dataset.py      # features for every URL, takes a while (WHOIS + sandbox fetches)
 python src/train.py              # trains data/model.joblib (fast) and data/model_deep.joblib
 python src/validate_holdout.py   # optional: test on a fresh feed (download it as data/openphish_fresh.txt)
 ```
+
+The trained models and dataset are already in `data/`, so you can skip the block above and go straight to
+"Classify a URL" if you only want to try it. The backend's known-sites list needs `data/top-1m.csv` (the Tranco download in the block above), without it
+every URL goes through the model.
 
 ## Classify a URL
 
@@ -57,6 +62,15 @@ python backend/api.py            # http://127.0.0.1:5000, endpoints /scan/fast a
 Load `extension/` as an unpacked extension in `chrome://extensions` (developer mode), or run
 `bash demo/launch_chromium.sh`. The step-by-step user story is in `docs/extension-workflow.md`. Docs:
 `docs/architecture.md`, `docs/security-analysis.md`, `docs/data-sources.md`.
+
+## Demo without opening any phishing site
+
+```bash
+python backend/api.py     # terminal A (needs docker access for deep scans)
+python demo/serve.py      # terminal B, harmless clone page on localhost:8000
+```
+Then in Chrome open `http://paypal-secure-login.verify-account.localhost:8000/login.html`. It is your own harmless
+page, but the hostname looks like phishing, so the extension shows the warning page.
 
 ## Layout
 

@@ -30,11 +30,11 @@ Only PHISHING (0.7 and up) triggers the warning page.
 ## Story 2: a phishing link
 
 1. Sam gets an email and clicks a link to `http://paypal-secure-login.verify-account.pages.dev/login.php`.
-2. The extension catches the navigation and asks the backend. The verdict is PHISHING (probability 0.79).
+2. The extension catches the navigation and asks the backend. The verdict is PHISHING (probability 0.80).
 3. The tab is redirected to the extension's own **warning page**. Sam sees:
    - a red heading "This page may be a phishing site"
    - the URL that was flagged
-   - the phishing probability (79%)
+   - the phishing probability (80%)
    - the top reasons, for example `+0.134 uses_https = 0`, `+0.124 url_length = 61`, `+0.068 num_dots = 4`
      (positive numbers pushed towards phishing, negative towards legit)
    - two buttons: **Go back** and **Proceed anyway**

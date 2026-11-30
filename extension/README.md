@@ -7,16 +7,16 @@ or renders untrusted content itself. Page fetching happens in the Docker sandbox
 
 ```bash
 python backend/api.py          # terminal 1, http://127.0.0.1:5000
-python demo/serve.py           # terminal 2, harmless clone page on http://localhost:8000/login.html
+python demo/serve.py           # terminal 2, harmless clone page served on localhost:8000
 python demo/run_cases.py       # optional: scores demo/cases.txt from the command line
 ```
 Chrome: `chrome://extensions`, Developer mode, Load unpacked, pick `extension/`.
 
 - The popup shows the fast verdict, confidence and top SHAP reasons as soon as it opens, and has a Deep scan button.
 - Phishing samples in `demo/cases.txt` are only scored as text. Do not open them in a browser.
-- Note: the model currently flags `http://localhost:8000/login.html` (about 0.68). That is a false positive on a
-  harmless page and is useful to show the warning page and Proceed anyway. It happens because the model was trained
-  on public sites, and plain `http` with a login path looks like phishing to it.
+- To see the warning page without touching a real phishing site, open
+  `http://paypal-secure-login.verify-account.localhost:8000/login.html`. Chrome resolves `*.localhost` to your own
+  machine, so it is the harmless clone page, but the scary-looking hostname scores about 0.80 and gets flagged.
 
 ## Fast check vs deep scan (trade-off)
 
@@ -25,12 +25,12 @@ Chrome: `chrome://extensions`, Developer mode, Load unpacked, pick `extension/`.
 | Input | URL string only | URL plus the page, loaded in the sandbox |
 | Time | about 0.15 s | about 6.7 s in one test |
 | Opens the page | never | yes, inside the firewalled container |
-| Training data | all 600 rows | only the 208 rows whose page loaded |
-| Grouped CV F1 | 0.951 | 0.977 (+/- 0.022, small sample) |
+| Training data | all 751 rows | only the 290 rows whose page loaded |
+| Grouped CV F1 | 0.815 (+/- 0.044) | 0.796 (+/- 0.136, small sample) |
 | Failure | none | falls back to fast if Docker or the page is unavailable |
 
-The deep model scores a little higher on paper, but it trained on a third of the data and only 208 of 600 pages
-load, so I would not claim it is better. Its content features rarely fire (see `docs/security-analysis.md`). The fast path is
+The deep model is not better (0.796 vs 0.815), it trained on 290 rows and only 290 of 751 pages load, so I would
+not claim it helps. Its content features rarely fire (see `docs/security-analysis.md`). The fast path is
 the one that suits real-time use, which is why the extension checks every navigation with it and keeps deep
 scan as a manual button.
 

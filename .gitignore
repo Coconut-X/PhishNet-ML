@@ -6,6 +6,20 @@ data/*.txt
 data/*.joblib
 reports/
 
+# small generated files kept so the project runs without rebuilding (top-1m.csv is downloaded, see README)
+!data/dataset.csv
+!data/openphish.txt
+!data/openphish_fresh.txt
+!data/legit_crawled_train.txt
+!data/legit_crawled_val.txt
+!data/model.joblib
+!data/model_deep.joblib
+!reports/
+reports/*
+!reports/metrics.png
+!reports/explanations.png
+!reports/flagged_urls.txt
+
 # personal notes and the proposals, not part of the submission
 PLAN.md
 docs/iteration-*.md
